@@ -1,0 +1,11 @@
+[deps]
+ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
+JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+MatrixEquations = "99c1a7ee-ab34-5fd5-8076-27c950a045f4"
+Mosek = "6405355b-0ac2-5fba-af84-adbd65488c0e"
+MosekTools = "1ec41992-ff65-5c91-ac43-2df89e9693a4"
+UCNCartPoleODE = "020fc5a9-7829-4d7f-9758-a9dd5095b6c2"
+
+[sources]
+UCNCartPoleODE = {url = "https://github.com/JurajLieskovsky/UCNCartPoleODE.jl.git"}
