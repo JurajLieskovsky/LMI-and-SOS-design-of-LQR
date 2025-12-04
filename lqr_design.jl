@@ -34,7 +34,7 @@ M = [
 ]
 
 @constraint(model, M >= 0, PSDCone())
-@objective(model, Max, P[1, 1] + P[2, 2] + P[3, 3] + P[4, 4])
+@objective(model, Max, tr(P))
 
 optimize!(model)
 

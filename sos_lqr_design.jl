@@ -32,7 +32,7 @@ model = SOSModel(Mosek.Optimizer)
 
 @variable(model, P[1:4, 1:4], Symmetric)
 @constraint(model, dx' * Q * dx + u' * R * u + 2 * dx' * P * (A * dx + B * u) >= 0)
-@objective(model, Max, P[1, 1] + P[2, 2] + P[3, 3] + P[4, 4])
+@objective(model, Max, tr(P))
 
 optimize!(model)
 
