@@ -26,22 +26,44 @@ R = Matrix{Float64}(I, 1, 1)
 # LMI LQR design
 model = Model(Mosek.Optimizer)
 
-@variable(model, P[1:4, 1:4], Symmetric)
+lower = false
 
-M = [
-    A'*P+P*A+Q P*B
-    B'*P R
-]
+sos_P = if lower
+    @variable(model, P[1:4, 1:4])
+    @constraint(model, P >= 0, PSDCone())
 
-@constraint(model, M >= 0, PSDCone())
-@objective(model, Max, tr(P))
+    M = [
+        A'*P+P*A+Q P*B
+        B'*P R
+    ]
 
-optimize!(model)
+    @constraint(model, M >= 0, PSDCone())
+
+    @objective(model, Max, tr(P))
+    optimize!(model)
+
+    value(P)
+else
+    @variable(model, S[1:4, 1:4])
+    @constraint(model, S >= 0, PSDCone())
+    N = [
+        S*A'+A*S-B*inv(R)*B' S
+        S                  -Q
+    ]
+    @constraint(model, N <= 0, PSDCone())
+
+    @objective(model, Max, tr(S))
+
+    optimize!(model)
+
+    inv(value(S))
+end
 
 ## solution
 display(termination_status(model))
-display(value(P))
+display(sos_P)
 
 # Check if solutions is equal to specialized solver
-S, _ = MatrixEquations.arec(A, B, R, Q)
-S ≈ value(P) 
+lqr_P, _ = MatrixEquations.arec(A, B, R, Q)
+
+isapprox(lqr_P, sos_P, rtol=1e-6)
