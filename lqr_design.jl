@@ -44,15 +44,12 @@ optimize!(model)
 display(termination_status(model))
 display(value(P))
 
-# Check that it is indead stabilizing
-
+# Check that it is indeed stabilizing
 S = inv(value(P))
-γ = 1e-6
 
-N = [
-    S*A'+A*S-2*B*inv(R)*B' S
-    S -(1 / γ)*I(4)
-]
+γ = 0 # esssentially the smallest permitted eigenvalue of P
+
+N = S * A' + A * S - 2 * B * inv(R) * B' + γ * S * S
 
 λ, V = eigen(N)
 
