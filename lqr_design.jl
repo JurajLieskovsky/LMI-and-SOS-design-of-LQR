@@ -26,22 +26,38 @@ R = Matrix{Float64}(I, 1, 1)
 # LMI LQR design
 model = Model(Mosek.Optimizer)
 
-@variable(model, P[1:4, 1:4], Symmetric)
+## substituted Riccati equation inequality
+@variable(model, S[1:4, 1:4])
+@constraint(model, S >= 0, PSDCone())
 
 M = [
-    A'*P+P*A+Q P*B
-    B'*P R
+    S*A'+A*S-B*inv(R)*B' S
+    S -inv(Q)
 ]
 
-@constraint(model, M >= 0, PSDCone())
-@objective(model, Max, tr(P))
+@constraint(model, M <= 0, PSDCone())
+
+## reverse constraint
+@variable(model, P[1:4, 1:4])
+@constraint(model, P >= 0, PSDCone())
+
+N = [
+    P I(4)
+    I(4) S
+]
+
+@constraint(model, N >= 0, PSDCone())
+
+@objective(model, Min, tr(P))
 
 optimize!(model)
 
 ## solution
 display(termination_status(model))
+
+display(inv(value(S)))
 display(value(P))
 
 # Check if solutions is equal to specialized solver
-S, _ = MatrixEquations.arec(A, B, R, Q)
-S ≈ value(P) 
+arec_S, _ = MatrixEquations.arec(A, B, R, Q)
+display(arec_S) 
