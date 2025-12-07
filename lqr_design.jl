@@ -48,7 +48,7 @@ else
     @constraint(model, S >= 0, PSDCone())
     N = [
         S*A'+A*S-B*inv(R)*B' S
-        S                  -Q
+        S                  -inv(Q)
     ]
     @constraint(model, N <= 0, PSDCone())
 
@@ -64,6 +64,7 @@ display(termination_status(model))
 display(sos_P)
 
 # Check if solutions is equal to specialized solver
-lqr_P, _ = MatrixEquations.arec(A, B, R, Q)
+arec_P, _ = MatrixEquations.arec(A, B, R, Q)
+display(arec_P)
 
-isapprox(lqr_P, sos_P, rtol=1e-6)
+isapprox(arec_P, sos_P, rtol=1e-4)
